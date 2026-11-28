@@ -1,7 +1,7 @@
 [
   {
     "label": "Build and Run",
-    "command": "./scripts/build-release.sh && ./build/main && read -p 'Press any key to exit...\n'",
+    "command": "make run BUILD=release -j && read -p 'Press any key to exit...\n'",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always",
@@ -13,7 +13,7 @@
   },
   {
     "label": "Valgrind",
-    "command": "./scripts/build-valgrind.sh && valgrind -s --leak-check=full --show-leak-kinds=all --track-origins=yes --errors-for-leak-kinds=definite,indirect --error-exitcode=1 ./build/main && read -p 'Press any key to exit...\n'",
+    "command": "make all BUILD=valgrind -j && valgrind -s --leak-check=full --show-leak-kinds=all --track-origins=yes --errors-for-leak-kinds=definite,indirect --error-exitcode=1 ./build/valgrind/main && read -p 'Press any key to exit...\n'",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always",
