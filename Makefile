@@ -20,7 +20,7 @@ ifeq ($(BUILD),debug)
 	SAN_FLAGS = -fsanitize=address,undefined -fno-sanitize=leak -fno-sanitize-recover=all
 
 else ifeq ($(BUILD),release)
-	OPT_FLAGS = -O3
+	OPT_FLAGS = -O3 -DNDEBUG
 	SAN_FLAGS = 
 
 else ifeq ($(BUILD),relwithdebinfo)
@@ -32,7 +32,7 @@ else ifeq ($(BUILD),sanitize)
 	SAN_FLAGS = -fsanitize=address,undefined -fno-sanitize=leak -fno-sanitize-recover=all
 
 else ifeq ($(BUILD),valgrind)
-    OPT_FLAGS = -O0 -g3 -fno-omit-frame-pointer
+    OPT_FLAGS = -O2 -g3 -fno-omit-frame-pointer
     SAN_FLAGS =
 	
 else
@@ -41,7 +41,7 @@ endif
 	
 CFLAGS  = $(COMMON_FLAGS) $(OPT_FLAGS) $(SAN_FLAGS)
 LDFLAGS = -flto $(SAN_FLAGS)
-LDLIBS  = -lm
+LDLIBS  = -lm -lwebp
 
 .PHONY: all clean run
 

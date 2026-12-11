@@ -23,8 +23,7 @@ static inline u32 pcg32_random(pcg32_random_t* rng) {
 
 static inline void pcg32_seed(pcg32_random_t* rng, u64 seed) {
     rng->state = 0;
-    rng->inc = (53u << 1u) | 1u;
-
+    rng->inc   = (53u << 1u) | 1u;
     pcg32_random(rng);
     rng->state += seed;
     pcg32_random(rng);
