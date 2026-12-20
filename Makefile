@@ -3,10 +3,15 @@ COMPILER = clang
 BUILD ?= release
 BUILD_DIR = build/$(BUILD)
 
-COMMON_FLAGS = -std=c99 -Weverything -Wno-declaration-after-statement -Wno-bad-function-cast -Wno-newline-eof -Wno-unsafe-buffer-usage -Wno-unused
+COMMON_FLAGS = -std=c11 -Wall -Wextra -Wpedantic -Werror \
+	-Wshadow -Wconversion -Wsign-conversion -Wdouble-promotion \
+	-Wformat=2 -Wundef -Wcast-align -Wcast-qual -Wwrite-strings -Wpointer-arith \
+	-Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes \
+	-Wnull-dereference -Wvla \
+	-Wno-unused -Wno-unused-parameter
 
-SOURCES = $(wildcard src/*.c)
-OBJECTS = $(SOURCES:src/%.c=$(BUILD_DIR)/%.o)
+SOURCES   = $(wildcard src/*.c)
+OBJECTS   = $(SOURCES:src/%.c=$(BUILD_DIR)/%.o)
 FRAGMENTS = $(OBJECTS:.o=.o.json)
 
 TARGET = $(BUILD_DIR)/main
@@ -16,12 +21,9 @@ DEPS = $(OBJECTS:.o=.d)
 
 -include $(DEPS)
 
-SAN_FLAGS =
-LTO_FLAGS =
-
 ifeq ($(BUILD),debug)
 	OPT_FLAGS = -O0 -g3 -fno-omit-frame-pointer
-	SAN_FLAGS = -fsanitize=address,undefined -fno-sanitize-leak -fno-sanitize-recover=all
+	SAN_FLAGS = -fsanitize=address,undefined -fno-sanitize-recover=all
 
 else ifeq ($(BUILD),release)
 	OPT_FLAGS = -O3 -DNDEBUG -fno-math-errno -ffp-contract=fast
@@ -41,9 +43,9 @@ CFLAGS  = $(COMMON_FLAGS) $(OPT_FLAGS) $(SAN_FLAGS) $(LTO_FLAGS)
 LDFLAGS = $(LTO_FLAGS) $(SAN_FLAGS)
 LDLIBS  = -lm
 
-.PHONY: all clean run compdb
+.PHONY: all clean run
 
-all: $(TARGET) compile_commands.json
+all: compile_commands.json $(TARGET)
 
 $(BUILD_DIR)/%.o: src/%.c Makefile
 	@mkdir -p $(@D)
@@ -55,9 +57,7 @@ $(TARGET): $(OBJECTS)
 compile_commands.json: $(OBJECTS)
 	@sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(FRAGMENTS) > $@
 
-compdb: compile_commands.json
-
-run: $(TARGET)
+run: all
 	@./$(TARGET)
 
 clean:
